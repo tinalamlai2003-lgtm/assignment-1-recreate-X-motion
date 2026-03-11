@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pi Tunnel — Étienne Jacob Recreation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow: hidden; }
+    canvas { display: block; }
+    /* No overlay — the tunnel geometry creates natural vignetting */
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  // ============================================================
+  //  1. PI DIGITS  (first ~5 000 digits after the decimal point)
+  // ============================================================
+
+  var PI =
+    "14159265358979323846264338327950288419716939937510" +
+    "58209749445923078164062862089986280348253421170679" +
+    "82148086513282306647093844609550582231725359408128" +
+    "48111745028410270193852110555964462294895493038196" +
+    "44288109756659334461284756482337867831652712019091" +
+    "45648566923460348610454326648213393607260249141273" +
+    "72458700660631558817488152092096282925409171536436" +
+    "78925903600113305305488204665213841469519415116094" +
+    "33057270365759591953092186117381932611793105118548" +
+    "07446237996274956735188575272489122793818301194912" +
+    "98336733624406566430860213949463952247371907021798" +
+    "60943702770539217176293176752384674818467669405132" +
+    "00056812714526356082778577134275778960917363717872" +
+    "14684409012249534301465495853710507922796892589235" +
+    "42019956112129021960864034418159813629774771309960" +
+    "51870721134999999837297804995105973173281609631859" +
+    "50244594553469083026425223082533446850352619311881" +
+    "71010003137838752886587533208381420617177669147303" +
+    "59825349042875546873115956286388235378759375195778" +
+    "18577805321712268066130019278766111959092164201989" +
+    "38095257201065485863278865936153381827968230301952" +
+    "03530185296899577362259941389124972177528347913151" +
+    "55748572424541506959508295331168617278558890750983" +
+    "81754637464939319255060400927701671139009848824012" +
+    "85836160356370766010471018194295559619894676783744" +
+    "94482553797747268471040475346462080466842590694912" +
+    "93313677028989152104752162056966024058038150193511" +
+    "25338243003558764024749647326391419927260426992279" +
+    "67823547816360093417216412199245863150302861829745" +
+    "55706749838505494588586926995690927210797509302955" +
+    "32116534498720275596023648066549911988183479775356" +
+    "63698074265425278625518184175746728909777727938000" +
+    "81647060016145249192173217214772350141441973568548" +
+    "16136115735255213347574184946843852332390739414333" +
+    "45477624168625189835694855620992192221842725502542" +
+    "56887671790494601653466804988627232791786085784383" +
+    "82796797668145410095388378636095068006422512520511" +
+    "73929848960841284886269456042419652850222106611863" +
+    "06744278622039194945047123713786960956364371917287" +
+    "46776465757396241389086583264599581339047802759009" +
+    "94657640789512694683983525957098258226205224894077" +
+    "26719478268482601476990902640136394437455305068203" +
+    "49625245174939965143142980919065925093722169646151" +
+    "57098583874105972372630974764446823378678316527120" +
+    "19091456485669234603486104543266482133936072602491" +
+    "41273724587006606315588174881520920962829254091715" +
+    "36436789259036001133053054882046652138414695194151" +
+    "16094330572703657595919530921861173819326117931051" +
+    "18548074462379962749567351885752724891227938183011" +
+    "94912983367336244065664308602139494639522473719070" +
+    "21798609437027705392171762931767523846748184676694" +
+    "05132000568127145263560827785771342757789609173637" +
+    "17872146844090122495343014654958537105079227968925" +
+    "89235420199561121290219608640344181598136297747713" +
+    "09960518707211349999998372978049951059731732816096" +
+    "31859502445945534690830264252230825334468503526193" +
+    "11881710100031378387528865875332083814206171776691" +
+    "47303598253490428755468731159562863882353787593751" +
+    "95778185778053217122680661300192787661119590921642" +
+    "01989380952572010654858632788659361533818279682303" +
+    "01952035301852968995773622599413891249721775283479" +
+    "13151557485724245415069595082953311686172785588907" +
+    "50983817546374649393192550604009277016711390098488" +
+    "24012858361603563707660104710181942955596198946767" +
+    "83744944825537977472684710404753464620804668425906" +
+    "94912933136770289891521047521620569660240580381501" +
+    "93511253382430035587640247496473263914199272604269" +
+    "92279678235478163600934172164121992458631503028618" +
+    "29745557067498385054945885869269956909272107975093" +
+    "02955321165344987202755960236480665499119881834797" +
+    "75356636980742654252786255181841757467289097777279" +
+    "38000816470600161452491921732172147723501414419735" +
+    "68548161361157352552133475741849468438523323907394" +
+    "14333454776241686251898356948556209921922218427255" +
+    "02542568876717904946016534668049886272327917860857" +
+    "84383827967976681454100953883786360950680064225125" +
+    "20511739298489608412848862694560424196528502221066" +
+    "11863067442786220391949450471237137869609563643719" +
+    "17287467764657573962413890865832645995813390478027" +
+    "59009946576407895126946839835259570982582262052248" +
+    "94077267194782684826014769909026401363944374553050" +
+    "68203496252451749399651431429809190659250937221696" +
+    "46151570985838741059723726309747643667832586950020" +
+    "67616588919465236338728656982088861564267580685019" +
+    "57197083684955073864756705075646258400703123016483" +
+    "78798814746671297523768674272285673596935056746081" +
+    "63647814657720774550908754940299699175201918366683" +
+    "26889070476416949201244325655936099487376586025927" +
+    "40487446699994904060675051189890544495907049890068" +
+    "04095492547591265965083131620709380633210628064629" +
+    "59537085862718371712154547579515455792382543159920" +
+    "26543494708667124357414612551677913811865781265321" +
+    "44293025839306911393849544781463263028042620124960" +
+    "69364888291750698694408398700255064608851636575946" +
+    "94120167228414392888773214379786694706611537181227" +
+    "42734492057756085463756395289509516229893447126520";
+
+  // ============================================================
+  //  2. CONFIGURATION — Dense cylindrical pipe / wormhole
+  //     Many tightly-packed concentric rings create a ribbed
+  //     tube structure. Constant radius = true 3D cylinder.
+  // ============================================================
+
+  var NUM_RINGS  = 800;      // enough depth for full visual convergence
+  var PER_RING   = 52;       // digits per ring (wider individual digits)
+  var RADIUS     = 8;        // constant cylinder radius
+  var RING_GAP   = 0.18;     // tight spacing → dense ribbed bands
+  var TWIST      = 0.095;    // spiral twist per ring (tightly wound)
+  var DIG_W      = 0.88;     // digit width (wider, more readable)
+  var DIG_H      = 0.18;     // digit height = RING_GAP → solid wall, no gaps
+  var LOOP_SEC   = 6.0;      // seconds per revolution
+  var FOG_D      = 0.001;    // near-zero fog — perspective handles depth
+  var CAM_FOV    = 75;       // wider FOV to see more tunnel wall
+  var CAM_Z      = 2.0;      // camera position
+  var PI2        = Math.PI * 2;
+
+  // ============================================================
+  //  3. THREE.JS SCENE
+  // ============================================================
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.FogExp2(0x000000, FOG_D);
+
+  var camera = new THREE.PerspectiveCamera(
+    CAM_FOV, innerWidth / innerHeight, 0.1, 600
+  );
+  // Off-axis camera: positioned to the right and slightly up,
+  // looking mostly forward (parallel to tunnel axis). Because
+  // the camera is offset from the axis, the tunnel's vanishing
+  // point projects to the lower-left of the frame — matching
+  // the original GIF composition.
+  var CAM_OFFSET_X =  3.8;   // rightward offset (inside R=8 cylinder)
+  var CAM_OFFSET_Y =  0.5;   // slight upward offset
+  camera.position.set(CAM_OFFSET_X, CAM_OFFSET_Y, CAM_Z);
+  // Look mostly forward — the offset naturally shifts the vanishing point left
+  camera.lookAt(CAM_OFFSET_X * 0.72, CAM_OFFSET_Y * 0.72, -200);
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.body.appendChild(renderer.domElement);
+
+  // ============================================================
+  //  4. DIGIT TEXTURES  (canvas-rendered 0–9)
+  // ============================================================
+
+  function makeDigitTexture(digit) {
+    var sz = 256;
+    var cv = document.createElement("canvas");
+    cv.width = sz; cv.height = sz;
+    var ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, sz, sz);
+
+    var fs = sz * 0.78;
+    ctx.font = "900 " + fs + 'px "Arial Black","Impact","Helvetica Neue",sans-serif';
+    ctx.textAlign    = "center";
+    ctx.textBaseline = "middle";
+
+    var cx = sz / 2, cy = sz / 2;
+
+    // Depth shadow
+    ctx.fillStyle = "rgba(80,80,80,0.5)";
+    ctx.fillText(String(digit), cx + 2, cy + 2);
+
+    // Main body — bright white
+    ctx.shadowColor   = "rgba(255,255,255,0.15)";
+    ctx.shadowBlur    = 5;
+    ctx.shadowOffsetX = -1;
+    ctx.shadowOffsetY = -1;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(String(digit), cx, cy);
+
+    // Highlight bevel
+    ctx.shadowColor = "rgba(0,0,0,0)";
+    ctx.shadowBlur  = 0;
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillText(String(digit), cx - 0.7, cy - 0.7);
+
+    var tex = new THREE.CanvasTexture(cv);
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }
+
+  var digitTextures = [];
+  for (var d = 0; d < 10; d++) digitTextures.push(makeDigitTexture(d));
+
+  // ============================================================
+  //  5. BUCKET DIGITS BY VALUE — constant-radius cylinder layout
+  //     Tight spacing + many rings = ribbed pipe / wormhole.
+  // ============================================================
+
+  var buckets = [];
+  for (d = 0; d < 10; d++) buckets.push([]);
+
+  var totalDigits = NUM_RINGS * PER_RING;
+
+  for (var idx = 0; idx < totalDigits; idx++) {
+    var ring = Math.floor(idx / PER_RING);
+    var pos  = idx % PER_RING;
+    var ch   = PI[idx % PI.length];
+    var dv   = parseInt(ch, 10);
+    if (isNaN(dv)) dv = 0;
+
+    var angle = (pos / PER_RING) * PI2 + ring * TWIST;
+    var zPos  = -ring * RING_GAP;
+
+    buckets[dv].push({ a: angle, z: zPos });
+  }
+
+  // ============================================================
+  //  6. BUILD INSTANCED MESHES  (10 meshes, one per digit)
+  // ============================================================
+
+  var planeGeo = new THREE.PlaneGeometry(DIG_W, DIG_H);
+  var tunnelGroup = new THREE.Group();
+  scene.add(tunnelGroup);
+
+  var mat4 = new THREE.Matrix4();
+
+  for (d = 0; d < 10; d++) {
+    if (buckets[d].length === 0) continue;
+
+    var mat = new THREE.MeshBasicMaterial({
+      map:         digitTextures[d],
+      transparent: true,
+      alphaTest:   0.05,
+      side:        THREE.DoubleSide,
+      fog:         true,
+      depthWrite:  true
+    });
+
+    var mesh = new THREE.InstancedMesh(planeGeo, mat, buckets[d].length);
+    mesh.frustumCulled = false;
+
+    for (var i = 0; i < buckets[d].length; i++) {
+      var a  = buckets[d][i].a;
+      var zz = buckets[d][i].z;
+      var co = Math.cos(a), si = Math.sin(a);
+
+      // Place digit on inner cylinder wall, face toward axis,
+      // local-Y along tunnel depth.
+      //
+      //  X-local  = tangent to ring  = (-sinθ,  cosθ, 0)
+      //  Y-local  = tunnel depth     = (0,       0,  -1)
+      //  Z-local  = face toward axis = (-cosθ, -sinθ, 0)
+      //  Translation                 = (R·cosθ, R·sinθ, z)
+
+      var e = mat4.elements;
+      e[0]  = -si;   e[4]  =  0;   e[8]  = -co;  e[12] = RADIUS * co;
+      e[1]  =  co;   e[5]  =  0;   e[9]  = -si;  e[13] = RADIUS * si;
+      e[2]  =  0;    e[6]  = -1;   e[10] =  0;   e[14] = zz;
+      e[3]  =  0;    e[7]  =  0;   e[11] =  0;   e[15] = 1;
+
+      mesh.setMatrixAt(i, mat4);
+    }
+
+    mesh.instanceMatrix.needsUpdate = true;
+    tunnelGroup.add(mesh);
+  }
+
+  // ============================================================
+  //  6b. CLOSING DISK — seals the far end of the tunnel so there
+  //      is no black void. Colored dark gray to simulate the dense
+  //      mass of converged digits that are too small to resolve.
+  // ============================================================
+
+  var endZ = -NUM_RINGS * RING_GAP;
+  var diskGeo = new THREE.CircleGeometry(RADIUS, 64);
+  var diskMat = new THREE.MeshBasicMaterial({
+    color: 0x222222,
+    side: THREE.DoubleSide,
+    fog: true
+  });
+  var disk = new THREE.Mesh(diskGeo, diskMat);
+  disk.position.set(0, 0, endZ);
+  tunnelGroup.add(disk);
+
+  // ============================================================
+  //  7. ANIMATION  (rotate the entire tunnel group)
+  // ============================================================
+
+  var clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    var elapsed = clock.getElapsedTime();
+    var t = (elapsed % LOOP_SEC) / LOOP_SEC;   // 0 → 1
+
+    // Counter-clockwise rotation (viewed head-on)
+    tunnelGroup.rotation.z = t * PI2;
+
+    renderer.render(scene, camera);
+  }
+
+  // ============================================================
+  //  8. RESIZE + START
+  // ============================================================
+
+  window.addEventListener("resize", function () {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  animate();
+})();
+</script>
+</body>
+</html>
